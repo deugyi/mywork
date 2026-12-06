@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-krlfV1LpNjSbfq3UCSmJQRbvxYfc/TS7uNP+aXIjQnw='; style-src 'unsafe-inline'; connect-src https://qbrwzldrlwtiawgzwvit.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p8O6C/weX04rx83RqBdzrUv4NwWLv879ocJ4bbJeunI='; style-src 'unsafe-inline'; connect-src https://qbrwzldrlwtiawgzwvit.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>내 근무 입력</title>
@@ -111,7 +111,24 @@ body.my-on{background:#f3f5f7;margin:0}
 .my-sat-names span.me{border-color:#1f5f8b;background:#e8f0f6;font-weight:700}
 .my-sat-names em{font-style:normal;font-size:15px;color:#66737f}
 .my-sheet-team{margin:0;padding:8px 12px;border-radius:10px;background:#e3edf8;font-size:16px}
-.my-sheet-team b{font-size:19px}</style>
+.my-sheet-team b{font-size:19px}
+.my-all-open{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px;width:100%;min-height:54px;margin:0 0 10px;padding:8px 14px;border:2px solid #1f5f8b;border-radius:12px;background:#eef4f9;color:#1f5f8b;text-align:left}
+.my-all-open b{font-size:20px}
+.my-all-open small{font-size:14px;font-weight:500;color:#4a5762}
+.my-zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.my-zones button{min-height:58px;border:2px solid #1f5f8b;border-radius:12px;background:#fff;color:#1f5f8b;font-size:22px;font-weight:700}
+.my-zones button.on{background:#1f5f8b;color:#fff}
+.my-all-key{margin:0 2px 8px;font-size:15px;line-height:1.55;color:#4a5762}
+.my-all-key .my-all-rest{color:#b3261e}
+.my-all-key .my-all-work{color:#1f4fb5}
+.my-day .my-mark.my-all-rest,.my-day .my-mark.my-all-work{font-size:15.5px;font-weight:700;padding-top:4px;white-space:nowrap}
+.my-day .my-mark.my-all-rest{color:#b3261e}
+.my-day .my-mark.my-all-work{color:#1f4fb5}
+.my-all-list{display:grid;gap:12px}
+.my-all-list p{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.my-all-list p b{flex:0 0 100%;font-size:15.5px;color:#4a5762}
+.my-all-list p span{padding:5px 12px;border:1px solid #aeb9c2;border-radius:16px;background:#fff;font-size:18px}
+.my-all-none{margin:6px 0 10px;font-size:17px;color:#66737f}</style>
 </head>
 <body>
 <noscript>이 화면은 자바스크립트를 켜야 쓸 수 있습니다.</noscript>
@@ -130,6 +147,7 @@ root.SiteCloud={allowed:()=>false,generation:0,
  staffDoor:(key,site='south')=>rpc('site_staff_door',{site_name:site,link_key:key}),
  staffEnter:(key,person,pin,site='south')=>rpc('site_staff_enter',{site_name:site,link_key:key,person_id:person,pin}),
  staffMine:(token,period,site='south')=>rpc('site_staff_my',{site_name:site,token,period_key:period}),
+ staffEveryone:(token,period,site='south')=>rpc('site_staff_all',{site_name:site,token,period_key:period}),
  staffMineMark:(token,day,value,site='south')=>rpc('site_staff_my_mark',{site_name:site,token,day_key:day,value}),
  staffLeave:async(token,site='south')=>(await rpc('site_staff_leave',{site_name:site,token}))===true};
 })(globalThis);
@@ -368,6 +386,7 @@ if(typeof module!=='undefined')module.exports=root.SiteStaffPlan;
    순서: 이름 고르기 → 숫자 4자리(처음 넣은 숫자가 그 사람의 숫자가 된다) → 달력. 한 번 들어온 기기는 받은 표(token)를 기억해 다음부터 바로 달력이 뜬다.
    ◀ ▶ 로 앞뒤 기간(16일~다음 달 15일)을 넘겨 볼 수 있다. 넣을 수 있는 기간은 서버가 정한다: 기본은 이번 기간과 다음 기간이고, 관리자가 기간마다 열거나 잠근다.
    달력 아래에는 같은 팀에서 토요일에 누가 출근하는지(휴일근무 ●)와 비율을 보여 준다(관리팀 권장: 팀의 절반쯤).
+   [전체 직원 확인]을 누르면 남측·북측·수장고 탭과 달력이 뜬다. 날짜 칸에 평일은 휴무 인원, 주말·휴일은 출근 인원을 적고, 날짜를 누르면 이름을 보여 준다.
    관리팀이 취합을 확정한 뒤에 바꾸면 수정으로 기록되고, 최종 마감 뒤에는 바꿀 수 없다. 열쇠·숫자·표·기간·단계는 모두 DB 함수가 검사한다.
    기기에 남기는 것(localStorage 'siteone-my'): 열쇠, 고른 사람의 줄 번호, 받은 표. 숫자는 남기지 않는다. */
 (function(root){
@@ -387,7 +406,7 @@ let kept={key:'',who:'',tokens:{}};
 try{const v=JSON.parse(root.localStorage.getItem(STORE)||'null');if(v&&typeof v==='object')kept={key:/^[0-9a-f]{32}$/.test(v.key)?v.key:'',who:typeof v.who==='string'?v.who:'',tokens:v.tokens&&typeof v.tokens==='object'?Object.fromEntries(Object.entries(v.tokens).filter(([,t])=>/^[0-9a-f]{64}$/.test(t))):{}};}catch{}
 const keep=()=>{try{root.localStorage.setItem(STORE,JSON.stringify(kept));}catch{}};
 const token=()=>kept.tokens[kept.who]||'';
-const s={on:false,serial:0,view:'wait',failed:'',busy:false,people:[],find:'',pick:null,pin:'',first:'',key:'',periods:{},day:'',more:false,note:'',error:false};
+const s={on:false,serial:0,view:'wait',failed:'',busy:false,people:[],find:'',pick:null,pin:'',first:'',key:'',periods:{},day:'',more:false,note:'',error:false,all:{who:'',zone:'남',picked:false,key:'',day:'',periods:{}}};
 const cur=()=>s.periods[s.key]||null;
 const holidays=x=>Array.isArray(x.holidays)?x.holidays:S.holidaysIn(x.start,x.end);
 const inService=(r,day)=>(!r.from||r.from<=day)&&(!r.to||day<=r.to);
@@ -440,8 +459,32 @@ function main(){
  const r=x.row,days=S.period(x.start).days,now=S.period(x.today||today()).key,sum={work:0,leave:0,alt:0,half:0};for(const d of days){const m=P.squash(x.marks[d]);if(m==='●')sum.work++;else if(m==='◇')sum.leave++;else if(m==='△')sum.alt++;else if(m==='◑'||m==='◐')sum.half++;}
  const state=x.stage==='final'?['my-closed','마감된 일정이라, 변경 요청시 관리팀에 문의 부탁드립니다.']:!x.open?['my-closed',x.stage==='revise'?'취합이 끝나 결재 중입니다. 지금은 수정할 수 없습니다.':'지금은 입력 기간이 아닙니다. 관리팀이 입력 기간을 열면 넣을 수 있습니다.']:x.stage==='revise'?['my-revise','관리팀이 취합을 확정했습니다. 지금 바꾸면 \'수정\'으로 기록됩니다.']:null;   // 평소에는 안내 글을 두지 않는다
  return `<div class="my-who"><b>${esc(r.name)}</b><span>${esc([P.flat(r.site),P.flat(r.dept),r.rank].filter(Boolean).join(' · '))}</span></div>
+<button type="button" class="my-all-open" data-my="all"><b>전체 직원 확인</b><small>남측·북측·수장고 휴무·출근 인원 ▸</small></button>
 <div class="my-nav"><button type="button" data-my="prev" aria-label="앞 기간">◀<small>앞 기간</small></button><div><small>${s.key===now?'이번 기간':s.key<now?'지난 기간':'다음 기간'}</small><b>${short(x.start)} ~ ${short(x.end)}</b></div><button type="button" data-my="next" aria-label="다음 기간">▶<small>다음 기간</small></button></div>${s.key===now?'':'<button type="button" class="my-back" data-my="now">이번 기간으로 돌아가기</button>'}
 ${state?`<p class="my-state ${state[0]}">${state[1]}</p>`:''}${calendar(x)}<p class="my-sum"><span>휴일근무 <b>${sum.work}</b></span><span>연차 <b>${sum.leave}</b></span><span>반차 <b>${sum.half}</b></span><span>대체휴무 <b>${sum.alt}</b></span></p>${saturdays(x)}${sheet(x)}`;
+}
+/* 전체 직원 확인: 맨 위에 남측·북측·수장고 탭, 그 아래 달력. 날짜 칸에 평일은 휴무 인원(휴 n), 주말·휴일은 출근 인원(출 n)을 적는다.
+   날짜를 누르면 그날의 이름을 팀별로 보여 준다. 서버가 주는 것은 날짜별 재직 수와 휴무(연차·대체휴무)·휴일근무 명단뿐이다(site_staff_all).
+   반차·교육·출장 같은 다른 표시는 받지 않으므로 여기에 나오지 않는다. 평일·휴일은 내 근무 달력과 같은 규칙(S.off)으로 가른다. */
+const ZONES=[['남','남측'],['북','북측'],['수장고','수장고']];
+const allCur=()=>s.all.periods[s.all.key]||null;
+const allDay=(x,zone,day)=>(Array.isArray(x.zones?.[zone])?x.zones[zone]:[]).find(t=>t.day===day)||{day,total:0,rest:[],work:[]};
+function allSheet(x){
+ const d=s.all.day;if(!d)return '';
+ const t=allDay(x,s.all.zone,d),off=S.off(d,holidays(x)),list=off?t.work:t.rest,word=off?'출근':'휴무',zone=ZONES.find(z=>z[0]===s.all.zone)[1],groups=new Map();
+ for(const p of list)groups.set(p.team||'',[...(groups.get(p.team||'')||[]),p.name]);
+ return `<div class="my-sheet my-all-sheet" role="dialog" aria-label="${esc(`${label(d)} ${zone} ${word} 인원`)}"><div class="my-sheet-head"><b>${esc(label(d))}</b><span>${zone} · ${off?'주말·휴일':'평일'}</span><button type="button" data-my="all-day-close" aria-label="닫기">닫기</button></div><p class="my-sheet-team">${word} <b>${list.length}</b>명 · 재직 ${Number(t.total)||0}명</p>${list.length?`<div class="my-all-list">${[...groups].map(([team,names])=>`<p><b>${esc(team)} ${names.length}</b>${names.map(n=>`<span>${esc(n)}</span>`).join('')}</p>`).join('')}</div>`:`<p class="my-all-none">${off?'출근하는 사람이 없습니다.':'휴무인 사람이 없습니다.'}</p>`}</div>`;
+}
+function everyone(){
+ const x=allCur(),tabs=`<div class="my-zones" role="tablist" aria-label="현장 고르기">${ZONES.map(([z,t])=>`<button type="button" role="tab" aria-selected="${z===s.all.zone}" class="${z===s.all.zone?'on':''}" data-my-zone="${z}">${t}</button>`).join('')}</div>`,back='<button type="button" class="my-back" data-my="all-close">내 근무 입력으로 돌아가기</button>';
+ if(!x)return `${tabs}<p class="my-wait">전체 직원 근무를 불러오고 있습니다…</p>${back}`;
+ const days=S.period(x.start).days,hol=holidays(x),now=x.today||today(),nowKey=S.period(now).key,lead=S.dow(days[0]);
+ let h=`${tabs}<div class="my-nav"><button type="button" data-my="all-prev" aria-label="앞 기간">◀<small>앞 기간</small></button><div><small>${s.all.key===nowKey?'이번 기간':s.all.key<nowKey?'지난 기간':'다음 기간'}</small><b>${short(x.start)} ~ ${short(x.end)}</b></div><button type="button" data-my="all-next" aria-label="다음 기간">▶<small>다음 기간</small></button></div>${s.all.key===nowKey?'':'<button type="button" class="my-back" data-my="all-now">이번 기간으로 돌아가기</button>'}
+<p class="my-all-key"><b class="my-all-rest">휴</b> 평일 휴무 인원 · <b class="my-all-work">출</b> 주말·휴일 출근 인원<br>날짜를 누르면 이름이 보입니다.</p>
+<div class="my-cal" role="grid"><div class="my-week" role="row">${S.WEEK.map((w,i)=>`<span role="columnheader" class="${i===0?'my-sun':i===6?'my-sat':''}">${w}</span>`).join('')}</div><div class="my-days">${'<span></span>'.repeat(lead)}`;
+ for(const d of days){const t=allDay(x,s.all.zone,d),off=S.off(d,hol),n=(off?t.work:t.rest).length,first=d===days[0]||d.slice(8)==='01';
+  h+=`<button type="button" role="gridcell" class="my-day${off?' my-off':''}${S.dow(d)===6&&!hol.includes(d)?' my-sat':''}${d===now?' my-today':''}${d===s.all.day?' my-pick':''}${n?' my-has':''}" data-my-all-day="${d}" aria-label="${esc(`${label(d)} ${off?'출근':'휴무'} ${n}명`)}"><span class="my-num">${first?short(d):Number(d.slice(8))}</span><span class="my-mark my-word ${off?'my-all-work':'my-all-rest'}">${n?(off?'출 ':'휴 ')+n:''}</span></button>`;}
+ return `${h}</div></div>${back}${allSheet(x)}`;
 }
 /* 주소 끝을 #my=열쇠 로 유지한다(홈 화면에 추가하거나 즐겨찾기할 때 이 화면이 저장되게). */
 function keepHash(){const want=kept.key?`#my=${kept.key}`:'#my';if(s.on&&root.location.hash!==want)try{root.history.replaceState(root.history.state,'',want);}catch{}}
@@ -450,15 +493,22 @@ function render(){
  const body=s.view==='wait'?'<p class="my-wait">불러오고 있습니다…</p>'
   :s.view==='nokey'?`<div class="my-card"><p class="my-lead">${esc(s.failed||'관리자에게 받은 [내 근무 입력] 주소나 QR로 열어 주세요.')}</p><button type="button" class="my-big" data-my="reload">다시 열기</button></div>`
   :s.view==='fail'?`<div class="my-card"><p class="my-lead">불러오지 못했습니다. ${esc(s.failed)}</p><button type="button" class="my-big" data-my="reload">다시 불러오기</button></div>`
-  :s.view==='names'?names():s.view==='pin'?pinPad():main();
+  :s.view==='names'?names():s.view==='pin'?pinPad():s.view==='all'?everyone():main();
  const inside=s.view==='cal';
- box.innerHTML=`<div class="my-wrap"><div class="my-top"><h1>내 근무 입력</h1><span>서리풀 사업단</span></div><p class="my-note${s.error?' my-error':''}" data-my-note role="status" aria-live="polite">${esc(s.note)}</p>${body}<div class="my-foot">${inside?'<button type="button" data-my="reload">다시 불러오기</button><button type="button" data-my="names">다른 이름으로</button><button type="button" data-my="leave">이 기기에서 나가기</button>':''}${cloud.allowed()?'<button type="button" data-my="exit">사이트원 전체 화면</button>':''}<p>이 화면을 휴대폰 홈 화면에 추가해 두면 다음부터 한 번에 열립니다.<br>(크롬: 오른쪽 위 ⋮ → 홈 화면에 추가 · 아이폰 사파리: 공유 → 홈 화면에 추가)</p></div></div>`;
+ box.innerHTML=`<div class="my-wrap"><div class="my-top"><h1>${s.view==='all'?'전체 직원 근무':'내 근무 입력'}</h1><span>서리풀 사업단</span></div><p class="my-note${s.error?' my-error':''}" data-my-note role="status" aria-live="polite">${esc(s.note)}</p>${body}<div class="my-foot">${inside?'<button type="button" data-my="reload">다시 불러오기</button><button type="button" data-my="names">다른 이름으로</button><button type="button" data-my="leave">이 기기에서 나가기</button>':s.view==='all'?'<button type="button" data-my="reload">다시 불러오기</button>':''}${cloud.allowed()?'<button type="button" data-my="exit">사이트원 전체 화면</button>':''}<p>이 화면을 휴대폰 홈 화면에 추가해 두면 다음부터 한 번에 열립니다.<br>(크롬: 오른쪽 위 ⋮ → 홈 화면에 추가 · 아이폰 사파리: 공유 → 홈 화면에 추가)</p></div></div>`;
 }
 /* 받은 표가 더는 통하지 않으면 지우고 이름 고르기로 돌아간다. */
 async function expired(){delete kept.tokens[kept.who];kept.who='';keep();s.periods={};say('다시 이름을 고르고 숫자를 넣어 주세요.',true);await openNames();}
 async function loadPeriod(key,force=false){
  const serial=++s.serial;s.key=key;s.day='';s.more=false;s.view='cal';if(force)delete s.periods[key];render();if(s.periods[key])return true;
  try{const x=await cloud.staffMine(token(),key,SITE);if(serial!==s.serial)return false;s.periods[key]=x;render();return true;}
+ catch(e){if(serial!==s.serial)return false;if(has(e,'SESSION_INVALID')){await expired();return false;}s.view='fail';s.failed=cloud.explain(e);render();return false;}
+}
+/* 전체 직원 근무의 한 기간을 불러온다. 사람이 바뀌면 받아 둔 것을 버린다. 처음 받을 때 본인 구분(남·북·수장고)의 탭을 먼저 보인다. */
+async function loadAll(key,force=false){
+ if(s.all.who!==kept.who)s.all={who:kept.who,zone:'남',picked:false,key:'',day:'',periods:{}};
+ const serial=++s.serial;s.all.key=key;s.all.day='';s.day='';s.more=false;s.view='all';if(force)delete s.all.periods[key];render();if(s.all.periods[key])return true;
+ try{const x=await cloud.staffEveryone(token(),key,SITE);if(serial!==s.serial)return false;s.all.periods[key]=x;if(!s.all.picked){s.all.picked=true;if(ZONES.some(z=>z[0]===x.zone))s.all.zone=x.zone;}render();return true;}
  catch(e){if(serial!==s.serial)return false;if(has(e,'SESSION_INVALID')){await expired();return false;}s.view='fail';s.failed=cloud.explain(e);render();return false;}
 }
 /* 처음 들어올 때 보일 기간. 오늘이 든 기간이 닫혀 있고 그다음 기간이 열려 있으면(관리팀이 다음 근무표 취합을 연 때) 열려 있는 쪽을 먼저 보인다. */
@@ -525,7 +575,15 @@ box.addEventListener('click',async e=>{
   if(b.dataset.my==='names'){say('');await openNames();return;}
   if(b.dataset.my==='leave'){const t=token();delete kept.tokens[kept.who];kept.who='';keep();s.periods={};try{if(t)await cloud.staffLeave(t,SITE);}catch{}say('이 기기에서 나갔습니다.');await openNames();return;}
   if(b.dataset.my==='exit'){show(false);return;}
-  if(b.dataset.my==='reload'){say('');if(s.view==='cal')await loadPeriod(s.key,true);else await start();return;}
+  if(b.dataset.my==='reload'){say('');if(s.view==='cal')await loadPeriod(s.key,true);else if(s.view==='all')await loadAll(s.all.key,true);else await start();return;}
+  if(b.dataset.my==='all'){say('');await loadAll(s.key||S.period(today()).key,true);return;}
+  if(b.dataset.my==='all-close'){s.all.day='';if(cur()){s.view='cal';render();}else await loadPeriod(s.key||S.period(today()).key);return;}
+  if(b.dataset.my==='all-prev'){await loadAll(S.period(S.shift(allCur()?.start||S.period(today()).start,-1)).key);return;}
+  if(b.dataset.my==='all-next'){await loadAll(S.period(S.shift(allCur()?.end||S.period(today()).end,1)).key);return;}
+  if(b.dataset.my==='all-now'){await loadAll(S.period(today()).key);return;}
+  if(b.dataset.my==='all-day-close'){s.all.day='';render();return;}
+  if(b.dataset.myZone){if(ZONES.some(z=>z[0]===b.dataset.myZone)){s.all.zone=b.dataset.myZone;s.all.picked=true;render();}return;}
+  if(b.dataset.myAllDay){s.all.day=s.all.day===b.dataset.myAllDay?'':b.dataset.myAllDay;render();return;}
   if(b.dataset.my==='prev'){await loadPeriod(S.period(S.shift(cur()?.start||S.period(today()).start,-1)).key);return;}
   if(b.dataset.my==='next'){await loadPeriod(S.period(S.shift(cur()?.end||S.period(today()).end,1)).key);return;}
   if(b.dataset.my==='now'){await loadPeriod(S.period(today()).key);return;}
