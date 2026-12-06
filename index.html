@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2XAcKDBxQtPAioZCm3p4un4CiftZ16LZO5iIKIDUxq8='; style-src 'unsafe-inline'; connect-src https://qbrwzldrlwtiawgzwvit.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wWDHmbrf0NHw2B8TYG8vVjXNkFAf1XJbQ56dh18ZBKA='; style-src 'unsafe-inline'; connect-src https://qbrwzldrlwtiawgzwvit.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>내 근무 입력</title>
@@ -460,7 +460,7 @@ function main(){
  const state=x.stage==='final'?['my-closed','마감된 일정이라, 변경 요청시 관리팀에 문의 부탁드립니다.']:!x.open?['my-closed',x.stage==='revise'?'취합이 끝나 결재 중입니다. 지금은 수정할 수 없습니다.':'지금은 입력 기간이 아닙니다. 관리팀이 입력 기간을 열면 넣을 수 있습니다.']:x.stage==='revise'?['my-revise','관리팀이 취합을 확정했습니다. 지금 바꾸면 \'수정\'으로 기록됩니다.']:null;   // 평소에는 안내 글을 두지 않는다
  return `<div class="my-who"><b>${esc(r.name)}</b><span>${esc([P.flat(r.site),P.flat(r.dept),r.rank].filter(Boolean).join(' · '))}</span></div>
 <button type="button" class="my-all-open" data-my="all"><b>전체 직원 확인</b><small>남측·북측·수장고 휴무·출근 인원 ▸</small></button>
-<div class="my-nav"><button type="button" data-my="prev" aria-label="앞 기간">◀<small>앞 기간</small></button><div><small>${s.key===now?'이번 기간':s.key<now?'지난 기간':'다음 기간'}</small><b>${short(x.start)} ~ ${short(x.end)}</b></div><button type="button" data-my="next" aria-label="다음 기간">▶<small>다음 기간</small></button></div>${s.key===now?'':'<button type="button" class="my-back" data-my="now">이번 기간으로 돌아가기</button>'}
+<div class="my-nav"><button type="button" data-my="prev" aria-label="앞 기간">◀<small>앞 기간</small></button><div><small>${s.key===now?'이번 기간':s.key<now?'지난 기간':'다음 기간'}</small><b>${short(x.start)} ~ ${short(x.end)}</b></div><button type="button" data-my="next" aria-label="다음 기간">▶<small>다음 기간</small></button></div>
 ${state?`<p class="my-state ${state[0]}">${state[1]}</p>`:''}${calendar(x)}<p class="my-sum"><span>휴일근무 <b>${sum.work}</b></span><span>연차 <b>${sum.leave}</b></span><span>반차 <b>${sum.half}</b></span><span>대체휴무 <b>${sum.alt}</b></span></p>${saturdays(x)}${sheet(x)}`;
 }
 /* 전체 직원 확인: 맨 위에 남측·북측·수장고 탭, 그 아래 달력. 날짜 칸에 평일은 휴무 인원(휴 n), 주말·휴일은 출근 인원(출 n)을 적는다.
@@ -479,7 +479,7 @@ function everyone(){
  const x=allCur(),tabs=`<div class="my-zones" role="tablist" aria-label="현장 고르기">${ZONES.map(([z,t])=>`<button type="button" role="tab" aria-selected="${z===s.all.zone}" class="${z===s.all.zone?'on':''}" data-my-zone="${z}">${t}</button>`).join('')}</div>`,back='<button type="button" class="my-back" data-my="all-close">내 근무 입력으로 돌아가기</button>';
  if(!x)return `${tabs}<p class="my-wait">전체 직원 근무를 불러오고 있습니다…</p>${back}`;
  const days=S.period(x.start).days,hol=holidays(x),now=x.today||today(),nowKey=S.period(now).key,lead=S.dow(days[0]);
- let h=`${tabs}<div class="my-nav"><button type="button" data-my="all-prev" aria-label="앞 기간">◀<small>앞 기간</small></button><div><small>${s.all.key===nowKey?'이번 기간':s.all.key<nowKey?'지난 기간':'다음 기간'}</small><b>${short(x.start)} ~ ${short(x.end)}</b></div><button type="button" data-my="all-next" aria-label="다음 기간">▶<small>다음 기간</small></button></div>${s.all.key===nowKey?'':'<button type="button" class="my-back" data-my="all-now">이번 기간으로 돌아가기</button>'}
+ let h=`${tabs}<div class="my-nav"><button type="button" data-my="all-prev" aria-label="앞 기간">◀<small>앞 기간</small></button><div><small>${s.all.key===nowKey?'이번 기간':s.all.key<nowKey?'지난 기간':'다음 기간'}</small><b>${short(x.start)} ~ ${short(x.end)}</b></div><button type="button" data-my="all-next" aria-label="다음 기간">▶<small>다음 기간</small></button></div>
 <p class="my-all-key"><b class="my-all-rest">휴</b> 평일 휴무 인원 · <b class="my-all-work">출</b> 주말·휴일 출근 인원<br>날짜를 누르면 이름이 보입니다.</p>
 <div class="my-cal" role="grid"><div class="my-week" role="row">${S.WEEK.map((w,i)=>`<span role="columnheader" class="${i===0?'my-sun':i===6?'my-sat':''}">${w}</span>`).join('')}</div><div class="my-days">${'<span></span>'.repeat(lead)}`;
  for(const d of days){const t=allDay(x,s.all.zone,d),off=S.off(d,hol),n=(off?t.work:t.rest).length,first=d===days[0]||d.slice(8)==='01';
@@ -580,13 +580,11 @@ box.addEventListener('click',async e=>{
   if(b.dataset.my==='all-close'){s.all.day='';if(cur()){s.view='cal';render();}else await loadPeriod(s.key||S.period(today()).key);return;}
   if(b.dataset.my==='all-prev'){await loadAll(S.period(S.shift(allCur()?.start||S.period(today()).start,-1)).key);return;}
   if(b.dataset.my==='all-next'){await loadAll(S.period(S.shift(allCur()?.end||S.period(today()).end,1)).key);return;}
-  if(b.dataset.my==='all-now'){await loadAll(S.period(today()).key);return;}
   if(b.dataset.my==='all-day-close'){s.all.day='';render();return;}
   if(b.dataset.myZone){if(ZONES.some(z=>z[0]===b.dataset.myZone)){s.all.zone=b.dataset.myZone;s.all.picked=true;render();}return;}
   if(b.dataset.myAllDay){s.all.day=s.all.day===b.dataset.myAllDay?'':b.dataset.myAllDay;render();return;}
   if(b.dataset.my==='prev'){await loadPeriod(S.period(S.shift(cur()?.start||S.period(today()).start,-1)).key);return;}
   if(b.dataset.my==='next'){await loadPeriod(S.period(S.shift(cur()?.end||S.period(today()).end,1)).key);return;}
-  if(b.dataset.my==='now'){await loadPeriod(S.period(today()).key);return;}
   if(b.dataset.myDay){s.day=s.day===b.dataset.myDay?'':b.dataset.myDay;s.more=false;render();return;}
   if(b.dataset.my==='close'){s.day='';s.more=false;render();return;}
   if(b.dataset.my==='more'){s.more=true;render();return;}
