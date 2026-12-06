@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p8O6C/weX04rx83RqBdzrUv4NwWLv879ocJ4bbJeunI='; style-src 'unsafe-inline'; connect-src https://qbrwzldrlwtiawgzwvit.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2XAcKDBxQtPAioZCm3p4un4CiftZ16LZO5iIKIDUxq8='; style-src 'unsafe-inline'; connect-src https://qbrwzldrlwtiawgzwvit.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>내 근무 입력</title>
@@ -444,7 +444,7 @@ const teamDay=(x,day)=>x.team?.days?.find(t=>t.day===day)||null;
 const ratio=t=>{const n=t.on.length,all=n+t.off.length;return {n,all,pct:all?Math.round(n/all*100):0};};
 function saturdays(x){
  const list=x.team?.days||[];if(!list.length)return '';
- return `<section class="my-team"><h2>토요일 출근 <small>${esc(x.team.name)} · 절반쯤 출근을 권장</small></h2>${list.map(t=>{const r=ratio(t);
+ return `<section class="my-team"><h2>토요일 출근 <small>${esc(x.team.name)}</small></h2>${list.map(t=>{const r=ratio(t);
   return `<div class="my-sat-row"><div class="my-sat-head"><b>${esc(label(t.day))}</b><span>출근 <b>${r.n}</b> / ${r.all}명 · ${r.pct}%</span></div><div class="my-sat-bar" role="img" aria-label="출근 ${r.pct}%, 권장 50%"><i style="width:${Math.min(100,r.pct)}%"></i></div><p class="my-sat-names">${t.on.map(p=>`<span class="${p.me?'me':''}">${esc(p.name)}</span>`).join('')||'<em>아직 출근하는 사람이 없습니다</em>'}</p></div>`;}).join('')}</section>`;
 }
 function sheet(x){
