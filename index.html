@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wWDHmbrf0NHw2B8TYG8vVjXNkFAf1XJbQ56dh18ZBKA='; style-src 'unsafe-inline'; connect-src https://qbrwzldrlwtiawgzwvit.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WP8bHRRct0E84HwgWQIJtzl5sfObSZB6cjRekHR9ikI='; style-src 'unsafe-inline'; connect-src https://qbrwzldrlwtiawgzwvit.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>내 근무 입력</title>
@@ -128,7 +128,9 @@ body.my-on{background:#f3f5f7;margin:0}
 .my-all-list p{display:flex;flex-wrap:wrap;gap:6px;margin:0}
 .my-all-list p b{flex:0 0 100%;font-size:15.5px;color:#4a5762}
 .my-all-list p span{padding:5px 12px;border:1px solid #aeb9c2;border-radius:16px;background:#fff;font-size:18px}
-.my-all-none{margin:6px 0 10px;font-size:17px;color:#66737f}</style>
+.my-all-none{margin:6px 0 10px;font-size:17px;color:#66737f}
+.my-day.my-shut{background:#eceff1}
+.my-day.my-shut .my-mark.my-rest{font-size:13px;color:#66737f;letter-spacing:-.5px}</style>
 </head>
 <body>
 <noscript>이 화면은 자바스크립트를 켜야 쓸 수 있습니다.</noscript>
@@ -175,6 +177,8 @@ const squash=v=>String(v??'').replace(/\s+/g,'');
 const group=reason=>MAIN.includes(reason)?reason:'기타';
 const holidaysIn=(start,end)=>HOLIDAYS.filter(d=>d>=start&&d<=end);
 const off=(day,holidays)=>{const w=dow(day);return w===0||w===6||(holidays||[]).includes(day);};
+/* 셧다운: 매년 1월 1일. 화면에 '셧다운'이라고 적기만 한다. 근태는 다른 휴일처럼 넣을 수 있다. */
+const shutdown=day=>String(day||'').slice(5,10)==='01-01';
 /* 표시 한 칸의 부재 사유. 출근이면 ''. */
 function reason(mark,isOff){
  const m=squash(mark);
@@ -222,7 +226,7 @@ function build(ExcelJS,{people,marks,holidays,day,zone=ZONE}){
  for(const r of [2,3,4])ws.getRow(r).font={bold:true};
  return book;
 }
-root.SiteStaff={MAIN,WEEK,ZONE,HOLIDAYS,holidaysIn,off,reason,active,counted,teamOf,status,dayModel,period,ahead,group,shift,dow,build};if(typeof module!=='undefined')module.exports=root.SiteStaff;
+root.SiteStaff={MAIN,WEEK,ZONE,HOLIDAYS,holidaysIn,off,shutdown,reason,active,counted,teamOf,status,dayModel,period,ahead,group,shift,dow,build};if(typeof module!=='undefined')module.exports=root.SiteStaff;
 })(globalThis);
 
 /* 근무계획표: 직원이 [내 근무]에서 넣은 표시를 사업단 전체 표로 모아 취합 → 수정 → 최종 세 단계로 관리하고, 관리팀 양식과 같은 배치의 날인본을 만든다.
@@ -385,7 +389,8 @@ if(typeof module!=='undefined')module.exports=root.SiteStaffPlan;
    관리자가 나눠 준 주소(끝이 #my=열쇠)를 열면 다른 화면 없이 이것만 보인다. 휴대폰에서 쓰기 쉽게 큰 글씨·큰 단추로 그린다.
    순서: 이름 고르기 → 숫자 4자리(처음 넣은 숫자가 그 사람의 숫자가 된다) → 달력. 한 번 들어온 기기는 받은 표(token)를 기억해 다음부터 바로 달력이 뜬다.
    ◀ ▶ 로 앞뒤 기간(16일~다음 달 15일)을 넘겨 볼 수 있다. 넣을 수 있는 기간은 서버가 정한다: 기본은 이번 기간과 다음 기간이고, 관리자가 기간마다 열거나 잠근다.
-   달력 아래에는 같은 팀에서 토요일에 누가 출근하는지(휴일근무 ●)와 비율을 보여 준다(관리팀 권장: 팀의 절반쯤).
+   달력 아래에는 같은 팀에서 토요일과 휴일(일요일·셧다운 제외)에 누가 출근하는지(휴일근무 ●)와 비율을 보여 준다(관리팀 권장: 팀의 절반쯤).
+   매년 1월 1일은 셧다운이라고 적는다. 적기만 할 뿐, 다른 휴일처럼 눌러서 출근(휴일근무)을 넣을 수 있다.
    [전체 직원 확인]을 누르면 남측·북측·수장고 탭과 달력이 뜬다. 날짜 칸에 평일은 휴무 인원, 주말·휴일은 출근 인원을 적고, 날짜를 누르면 이름을 보여 준다.
    관리팀이 취합을 확정한 뒤에 바꾸면 수정으로 기록되고, 최종 마감 뒤에는 바꿀 수 없다. 열쇠·숫자·표·기간·단계는 모두 DB 함수가 검사한다.
    기기에 남기는 것(localStorage 'siteone-my'): 열쇠, 고른 사람의 줄 번호, 받은 표. 숫자는 남기지 않는다. */
@@ -410,9 +415,9 @@ const s={on:false,serial:0,view:'wait',failed:'',busy:false,people:[],find:'',pi
 const cur=()=>s.periods[s.key]||null;
 const holidays=x=>Array.isArray(x.holidays)?x.holidays:S.holidaysIn(x.start,x.end);
 const inService=(r,day)=>(!r.from||r.from<=day)&&(!r.to||day<=r.to);
-/* 토요일·일요일·휴일은 표시가 없으면 '휴무'로 보여 준다. 표시가 없을 때 그날을 부르는 말. */
-const rest=(day,hol)=>S.off(day,hol);
-const idle=(day,hol)=>rest(day,hol)?'휴무':'정상 근무';
+/* 토요일·일요일·휴일은 표시가 없으면 '휴무'로, 셧다운(1월 1일)은 '셧다운'으로 보여 준다. 표시가 없을 때 그날을 부르는 말. 셧다운도 쉬는 날로 본다. */
+const rest=(day,hol)=>S.off(day,hol)||S.shutdown(day);
+const idle=(day,hol)=>S.shutdown(day)?'셧다운':rest(day,hol)?'휴무':'정상 근무';
 const name=m=>{const hit=P.MARKS.find(k=>k[0]===P.squash(m));return hit?hit[1]:P.flat(m);};
 /* 기호는 글꼴마다 크기가 달라(특히 반차 ◑◐) 그림으로 그린다. */
 const ICON={'●':'<circle cx="12" cy="12" r="9" fill="currentColor"/>','◇':'<path d="M12 2.5 21.5 12 12 21.5 2.5 12Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>','△':'<path d="M12 3.5 21.5 20.5h-19Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>',
@@ -435,20 +440,23 @@ function pinPad(){
 function calendar(x){
  const r=x.row,days=S.period(x.start).days,hol=holidays(x),now=x.today||today(),lead=S.dow(days[0]);
  let h=`<div class="my-cal" role="grid"><div class="my-week" role="row">${S.WEEK.map((w,i)=>`<span role="columnheader" class="${i===0?'my-sun':i===6?'my-sat':''}">${w}</span>`).join('')}</div><div class="my-days">${'<span></span>'.repeat(lead)}`;
- for(const d of days){const m=x.marks[d]||'',off=S.off(d,hol),out=!inService(r,d),can=x.open&&!out,first=d===days[0]||d.slice(8)==='01';
-  h+=`<button type="button" role="gridcell" class="my-day${off?' my-off':''}${S.dow(d)===6&&!hol.includes(d)?' my-sat':''}${d===now?' my-today':''}${d===s.day?' my-pick':''}${m?' my-has':''}${out?' my-out':''}" data-my-day="${d}" ${can?'':'disabled'} aria-label="${esc(`${label(d)} ${m?name(m):idle(d,hol)}`)}"><span class="my-num">${first?short(d):Number(d.slice(8))}</span><span class="my-mark${icon(m)?'':' my-word'}${!m&&!out&&rest(d,hol)?' my-rest':''}">${icon(m)||esc(P.flat(m))||(!out&&rest(d,hol)?'휴무':'')}</span></button>`;}
+ for(const d of days){const shut=S.shutdown(d),m=x.marks[d]||'',off=rest(d,hol),out=!inService(r,d),can=x.open&&!out,first=d===days[0]||d.slice(8)==='01';
+  h+=`<button type="button" role="gridcell" class="my-day${off?' my-off':''}${S.dow(d)===6&&!hol.includes(d)?' my-sat':''}${d===now?' my-today':''}${d===s.day?' my-pick':''}${m?' my-has':''}${out?' my-out':''}${shut?' my-shut':''}" data-my-day="${d}" ${can?'':'disabled'} aria-label="${esc(`${label(d)} ${shut&&m?'셧다운 ':''}${m?name(m):idle(d,hol)}`)}"><span class="my-num">${first?short(d):Number(d.slice(8))}</span><span class="my-mark${icon(m)?'':' my-word'}${!m&&!out&&off?' my-rest':''}">${icon(m)||esc(P.flat(m))||(!out&&off?idle(d,hol):'')}</span></button>`;}
  return h+'</div></div>';
 }
-/* 같은 팀의 토요일 출근. 관리팀은 토요일에 팀의 절반쯤이 나오도록 권한다(막대의 세로줄이 절반). 서버가 자기 팀의 토요일만 준다. */
-const teamDay=(x,day)=>x.team?.days?.find(t=>t.day===day)||null;
+/* 같은 팀의 토요일, 휴일 출근. 관리팀은 그날 팀의 절반쯤이 나오도록 권한다(막대의 세로줄이 절반).
+   서버는 자기 팀의 토요일(days)과 평일(weekdays)을 주고, 평일 가운데 휴일인 날만 화면이 골라 날짜순으로 끼워 넣는다. 일요일은 넣지 않는다.
+   휴일은 달력과 같은 목록(근무계획표에서 고친 값, 없으면 기본 목록)을 쓴다. weekdays가 없는 예전 응답이면 토요일만 보인다. 일요일과 셧다운(1월 1일)은 넣지 않는다. */
+const teamDays=x=>{const hol=holidays(x);return [...(x.team?.days||[]),...(x.team?.weekdays||[]).filter(t=>hol.includes(t.day)&&S.dow(t.day)!==0)].filter(t=>!S.shutdown(t.day)).sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:0);};
+const teamDay=(x,day)=>teamDays(x).find(t=>t.day===day)||null;
 const ratio=t=>{const n=t.on.length,all=n+t.off.length;return {n,all,pct:all?Math.round(n/all*100):0};};
 function saturdays(x){
- const list=x.team?.days||[];if(!list.length)return '';
- return `<section class="my-team"><h2>토요일 출근 <small>${esc(x.team.name)}</small></h2>${list.map(t=>{const r=ratio(t);
+ const list=teamDays(x);if(!list.length)return '';
+ return `<section class="my-team"><h2>토요일, 휴일 출근 <small>${esc(x.team.name)}</small></h2>${list.map(t=>{const r=ratio(t);
   return `<div class="my-sat-row"><div class="my-sat-head"><b>${esc(label(t.day))}</b><span>출근 <b>${r.n}</b> / ${r.all}명 · ${r.pct}%</span></div><div class="my-sat-bar" role="img" aria-label="출근 ${r.pct}%, 권장 50%"><i style="width:${Math.min(100,r.pct)}%"></i></div><p class="my-sat-names">${t.on.map(p=>`<span class="${p.me?'me':''}">${esc(p.name)}</span>`).join('')||'<em>아직 출근하는 사람이 없습니다</em>'}</p></div>`;}).join('')}</section>`;
 }
 function sheet(x){
- if(!s.day)return '';const d=s.day,m=x.marks[d]||'',hol=holidays(x),off=S.off(d,hol),is=v=>P.squash(m)===P.squash(v);
+ if(!s.day)return '';const d=s.day,m=x.marks[d]||'',hol=holidays(x),off=S.off(d,hol)||S.shutdown(d),is=v=>P.squash(m)===P.squash(v);
  const b=(v,text,extra='')=>`<button type="button" class="my-choice${is(v)?' on':''}${extra}" data-my-mark="${esc(v)}">${text}</button>`;
  const basic=off?b('',`${idle(d,hol)}<small>표시 지움</small>`,' my-wide')+b('●',icon('●')+'휴일근무',' my-wide'):b('','정상 근무<small>표시 지움</small>',' my-wide')+b('◇',icon('◇')+'연차')+b('△',icon('△')+'대체휴무')+b('◑',icon('◑')+'오전반차')+b('◐',icon('◐')+'오후반차')+b('교육','교육')+b('출장','출장');
  const rest=s.more?`<div class="my-choices">${[...P.MARKS.map(k=>k[0]),...P.WORDS].filter(v=>off?v!=='●':!['◇','△','◑','◐','교육','출장'].includes(v)).map(v=>b(v,icon(v)+esc(name(v)))).join('')}</div><label class="my-field"><span>직접 입력</span><input type="text" data-my-text maxlength="20" value="${esc(P.flat(m))}"></label><button type="button" class="my-big my-plain" data-my="text">적은 대로 넣기</button>`:`<button type="button" class="my-big my-plain" data-my="more">그 밖의 사유 (회의·건강검진·민방위 등)</button>`;
@@ -471,9 +479,9 @@ const allCur=()=>s.all.periods[s.all.key]||null;
 const allDay=(x,zone,day)=>(Array.isArray(x.zones?.[zone])?x.zones[zone]:[]).find(t=>t.day===day)||{day,total:0,rest:[],work:[]};
 function allSheet(x){
  const d=s.all.day;if(!d)return '';
- const t=allDay(x,s.all.zone,d),off=S.off(d,holidays(x)),list=off?t.work:t.rest,word=off?'출근':'휴무',zone=ZONES.find(z=>z[0]===s.all.zone)[1],groups=new Map();
+ const t=allDay(x,s.all.zone,d),off=rest(d,holidays(x)),list=off?t.work:t.rest,word=off?'출근':'휴무',zone=ZONES.find(z=>z[0]===s.all.zone)[1],groups=new Map();
  for(const p of list)groups.set(p.team||'',[...(groups.get(p.team||'')||[]),p.name]);
- return `<div class="my-sheet my-all-sheet" role="dialog" aria-label="${esc(`${label(d)} ${zone} ${word} 인원`)}"><div class="my-sheet-head"><b>${esc(label(d))}</b><span>${zone} · ${off?'주말·휴일':'평일'}</span><button type="button" data-my="all-day-close" aria-label="닫기">닫기</button></div><p class="my-sheet-team">${word} <b>${list.length}</b>명 · 재직 ${Number(t.total)||0}명</p>${list.length?`<div class="my-all-list">${[...groups].map(([team,names])=>`<p><b>${esc(team)} ${names.length}</b>${names.map(n=>`<span>${esc(n)}</span>`).join('')}</p>`).join('')}</div>`:`<p class="my-all-none">${off?'출근하는 사람이 없습니다.':'휴무인 사람이 없습니다.'}</p>`}</div>`;
+ return `<div class="my-sheet my-all-sheet" role="dialog" aria-label="${esc(`${label(d)} ${zone} ${word} 인원`)}"><div class="my-sheet-head"><b>${esc(label(d))}</b><span>${zone} · ${S.shutdown(d)?'셧다운':off?'주말·휴일':'평일'}</span><button type="button" data-my="all-day-close" aria-label="닫기">닫기</button></div><p class="my-sheet-team">${word} <b>${list.length}</b>명 · 재직 ${Number(t.total)||0}명</p>${list.length?`<div class="my-all-list">${[...groups].map(([team,names])=>`<p><b>${esc(team)} ${names.length}</b>${names.map(n=>`<span>${esc(n)}</span>`).join('')}</p>`).join('')}</div>`:`<p class="my-all-none">${off?'출근하는 사람이 없습니다.':'휴무인 사람이 없습니다.'}</p>`}</div>`;
 }
 function everyone(){
  const x=allCur(),tabs=`<div class="my-zones" role="tablist" aria-label="현장 고르기">${ZONES.map(([z,t])=>`<button type="button" role="tab" aria-selected="${z===s.all.zone}" class="${z===s.all.zone?'on':''}" data-my-zone="${z}">${t}</button>`).join('')}</div>`,back='<button type="button" class="my-back" data-my="all-close">내 근무 입력으로 돌아가기</button>';
@@ -482,8 +490,8 @@ function everyone(){
  let h=`${tabs}<div class="my-nav"><button type="button" data-my="all-prev" aria-label="앞 기간">◀<small>앞 기간</small></button><div><small>${s.all.key===nowKey?'이번 기간':s.all.key<nowKey?'지난 기간':'다음 기간'}</small><b>${short(x.start)} ~ ${short(x.end)}</b></div><button type="button" data-my="all-next" aria-label="다음 기간">▶<small>다음 기간</small></button></div>
 <p class="my-all-key"><b class="my-all-rest">휴</b> 평일 휴무 인원 · <b class="my-all-work">출</b> 주말·휴일 출근 인원<br>날짜를 누르면 이름이 보입니다.</p>
 <div class="my-cal" role="grid"><div class="my-week" role="row">${S.WEEK.map((w,i)=>`<span role="columnheader" class="${i===0?'my-sun':i===6?'my-sat':''}">${w}</span>`).join('')}</div><div class="my-days">${'<span></span>'.repeat(lead)}`;
- for(const d of days){const t=allDay(x,s.all.zone,d),off=S.off(d,hol),n=(off?t.work:t.rest).length,first=d===days[0]||d.slice(8)==='01';
-  h+=`<button type="button" role="gridcell" class="my-day${off?' my-off':''}${S.dow(d)===6&&!hol.includes(d)?' my-sat':''}${d===now?' my-today':''}${d===s.all.day?' my-pick':''}${n?' my-has':''}" data-my-all-day="${d}" aria-label="${esc(`${label(d)} ${off?'출근':'휴무'} ${n}명`)}"><span class="my-num">${first?short(d):Number(d.slice(8))}</span><span class="my-mark my-word ${off?'my-all-work':'my-all-rest'}">${n?(off?'출 ':'휴 ')+n:''}</span></button>`;}
+ for(const d of days){const shut=S.shutdown(d),t=allDay(x,s.all.zone,d),off=rest(d,hol),n=(off?t.work:t.rest).length,first=d===days[0]||d.slice(8)==='01';
+  h+=`<button type="button" role="gridcell" class="my-day${off?' my-off':''}${S.dow(d)===6&&!hol.includes(d)?' my-sat':''}${d===now?' my-today':''}${d===s.all.day?' my-pick':''}${n?' my-has':''}${shut?' my-shut':''}" data-my-all-day="${d}" aria-label="${esc(`${label(d)} ${shut?'셧다운 ':''}${off?'출근':'휴무'} ${n}명`)}"><span class="my-num">${first?short(d):Number(d.slice(8))}</span><span class="my-mark my-word ${shut&&!n?'my-rest':off?'my-all-work':'my-all-rest'}">${n?(off?'출 ':'휴 ')+n:shut?'셧다운':''}</span></button>`;}
  return `${h}</div></div>${back}${allSheet(x)}`;
 }
 /* 주소 끝을 #my=열쇠 로 유지한다(홈 화면에 추가하거나 즐겨찾기할 때 이 화면이 저장되게). */
