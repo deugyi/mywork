@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SB0AJBNoxGVjydTJiBhpKnbYPieCz/KaLXrf+qM0V5g='; style-src 'unsafe-inline'; connect-src https://qbrwzldrlwtiawgzwvit.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XEXlW8cWiuELUlodaNpZAn37r9UoxCeLonkZmp/XkgA='; style-src 'unsafe-inline'; connect-src https://qbrwzldrlwtiawgzwvit.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>내 근무 입력</title>
@@ -588,7 +588,7 @@ box.addEventListener('click',async e=>{
   if(b.dataset.my==='pin-clear'){s.pin='';s.first='';say('');render();return;}
   if(b.dataset.my==='names'){say('');await openNames();return;}
   if(b.dataset.my==='leave'){const t=token();delete kept.tokens[kept.who];kept.who='';keep();s.periods={};try{if(t)await cloud.staffLeave(t,SITE);}catch{}say('이 기기에서 나갔습니다.');await openNames();return;}
-  if(b.dataset.my==='exit'){show(false);return;}
+  if(b.dataset.my==='exit'){show(false);root.SiteStaffBoard?.staff();return;}   // 전체 근무 현황: 본 화면의 근무 현황으로
   if(b.dataset.my==='reload'){say('');if(s.view==='cal')await loadPeriod(s.key,true);else if(s.view==='all')await loadAll(s.all.key,true);else await start();return;}
   if(b.dataset.my==='all'){say('');await loadAll(s.key||S.period(today()).key,true);return;}
   if(b.dataset.my==='all-close'){s.all.day='';if(cur()){s.view='cal';render();}else await loadPeriod(s.key||S.period(today()).key);return;}
