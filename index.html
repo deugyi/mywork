@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Pe715Pn7xFh+NFhZG/9lBj43uzQpULCGDzCciSRRi1s='; style-src 'unsafe-inline'; connect-src https://qbrwzldrlwtiawgzwvit.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SB0AJBNoxGVjydTJiBhpKnbYPieCz/KaLXrf+qM0V5g='; style-src 'unsafe-inline'; connect-src https://qbrwzldrlwtiawgzwvit.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>내 근무 입력</title>
@@ -129,12 +129,14 @@ body.my-on{background:#f3f5f7;margin:0}
 .my-all-list p b{flex:0 0 100%;font-size:15.5px;color:#4a5762}
 .my-all-list p span{padding:5px 12px;border:1px solid #aeb9c2;border-radius:16px;background:#fff;font-size:18px}
 .my-all-none{margin:6px 0 10px;font-size:17px;color:#66737f}
+.my-foot .my-pc{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;min-height:50px;padding:5px 14px;border:1px solid #1f5f8b;border-radius:10px;background:#fff;color:#1f5f8b;font-size:16px;font-weight:700;line-height:1.25;text-decoration:none}
+.my-foot .my-pc small{font-size:12.5px;font-weight:400;color:#66737f}
 .my-day.my-shut{background:#eceff1}
 .my-day.my-shut .my-mark.my-rest{font-size:13px;color:#66737f;letter-spacing:-.5px}</style>
 </head>
 <body>
 <noscript>이 화면은 자바스크립트를 켜야 쓸 수 있습니다.</noscript>
-<script>globalThis.SITE_MY_ONLY=true;
+<script>globalThis.SITE_MY_ONLY=true;globalThis.SITE_BOARD_URL="https://siteone.apps3.poscoenc.com/#board";
 (function(root){
 'use strict';
 const URL="https://qbrwzldrlwtiawgzwvit.supabase.co",KEY="sb_publishable_KYbhVSUqKMLCKmsrG35Uag__oaP2UER";
@@ -156,7 +158,7 @@ root.SiteCloud={allowed:()=>false,generation:0,
 /* 근무 현황: 직원이 [내 근무]에서 넣은 근무계획표 표시(●◇◑◐△, 교육·출장 등)로 남측 직원의 재직·출근·부재를 센다. 엑셀은 올리지 않는다.
    표시 → 사유 규칙은 팀 엑셀 '인력현황'의 변환설정과 같다(2026-11-19: 남측 84명×30일 2,520칸을 엑셀 근무현황 시트와 대조해 차이 0).
      주말·휴일: ●(휴일근무)만 출근이고 그 밖은 모두 휴무.
-     평일: 공란·●·반차(◐◑)는 출근, ◇·△·연차는 휴무, 교육류는 교육, 검진은 건강검진, 그 밖의 글은 적힌 그대로 부재.
+     평일: 공란·●·반차(◐◑)는 출근, ◇·△·□(기타휴무)·연차는 휴무, 교육류는 교육, 검진은 건강검진, 그 밖의 글은 적힌 그대로 부재.
    사람: {id,name,zone,team,role,type,from?,to?} — zone이 '남'인 사람만 센다. 표시: {id:{'YYYY-MM-DD':표시}}.
    휴일 기본값은 팀 엑셀 변환설정의 공휴일 목록(2030-09까지)이다. 기간마다 근무계획표에서 요일을 눌러 고친 값이 있으면 그 값을 쓴다. */
 (function(root){
@@ -165,7 +167,7 @@ const WEEK=['일','월','화','수','목','금','토'];
 const MAIN=['휴무','교육','출장','회의'];           // 따로 색을 주는 사유. 나머지는 '기타'로 묶는다
 const CYCLE=16;                                     // 근무계획표는 16일~다음 달 15일
 const ZONE='남';
-const CONVERT=new Map([['◇','휴무'],['△','휴무'],['연차','휴무'],['교육','교육'],['S/A교육','교육'],['사내교육','교육'],['직무교육','교육'],['퇴직교육','교육'],['퇴직예정자교육','교육'],['품질교육','교육'],['검진','건강검진'],['건강검진','건강검진'],['출장','출장'],['수장고근무','수장고']]);
+const CONVERT=new Map([['◇','휴무'],['△','휴무'],['□','휴무'],['연차','휴무'],['기타휴무','휴무'],['교육','교육'],['S/A교육','교육'],['사내교육','교육'],['직무교육','교육'],['퇴직교육','교육'],['퇴직예정자교육','교육'],['품질교육','교육'],['검진','건강검진'],['건강검진','건강검진'],['출장','출장'],['수장고근무','수장고']]);
 const HOLIDAYS=['2026-12-25','2027-01-01','2027-02-06','2027-02-07','2027-02-08','2027-02-09','2027-03-01','2027-05-01','2027-05-03','2027-05-05','2027-05-13','2027-06-06','2027-07-17','2027-07-19','2027-08-15','2027-08-16','2027-09-14','2027-09-15','2027-09-16','2027-10-03','2027-10-04','2027-10-09','2027-10-11','2027-12-25','2027-12-27',
  '2028-01-01','2028-01-26','2028-01-27','2028-01-28','2028-03-01','2028-04-12','2028-05-01','2028-05-02','2028-05-05','2028-06-06','2028-07-17','2028-08-15','2028-10-02','2028-10-03','2028-10-04','2028-10-05','2028-10-09','2028-12-25',
  '2029-01-01','2029-02-12','2029-02-13','2029-02-14','2029-03-01','2029-05-01','2029-05-05','2029-05-07','2029-05-20','2029-05-21','2029-06-06','2029-07-17','2029-08-15','2029-09-21','2029-09-22','2029-09-23','2029-09-24','2029-10-03','2029-10-09','2029-12-25',
@@ -243,9 +245,9 @@ root.SiteStaff={MAIN,WEEK,ZONE,HOLIDAYS,holidaysIn,off,shutdown,reason,active,co
 'use strict';
 const S=root.SiteStaff||(typeof require!=='undefined'?require('./site-staff.js'):null);
 const WEEK=['일','월','화','수','목','금','토'];
-const MARKS=[['●','휴일근무'],['◇','연차'],['◑','오전반차'],['◐','오후반차'],['△','대체휴무']];
+const MARKS=[['●','휴일근무'],['◇','연차'],['◑','오전반차'],['◐','오후반차'],['△','대체휴무'],['□','기타휴무']];   // □ 기타휴무: 경조·병가·공가처럼 연차·대체휴무가 아닌 휴무. 합계 세 칸에는 세지 않는다
 const WORDS=['교육','S/A\n교육','직무교육','품질\n교육','출장','회의','건강검진','민방위','예비군','남측근무','북측근무','수장고근무'];
-const LEGEND=['구분','●휴일근무','◇연 차','◑오전반차','◐ 오후반차','△ 대체휴무'];
+const LEGEND=['구분','●휴일근무','◇연 차','◑오전반차','◐ 오후반차','△ 대체휴무','□ 기타휴무'];
 const STAGES=['collect','revise','final'],STAGE_LABEL={collect:'취합',revise:'수정',final:'최종'};
 const BLOCKS=[{kind:'main',title:'',sumLabel:'합계',fieldLabel:''}];   // 표 구성이 아직 없을 때
 const iso=t=>new Date(t).toISOString().slice(0,10);
@@ -344,7 +346,7 @@ function build(ExcelJS,{doc,which='current',mark=false,log=false,label=''}){
  box(1,1,1,S0-1,`근무계획표 (${short(doc.start)}~${short(doc.end)})${label?' '+label:''}`,{size:30,box:false});ws.getRow(1).height=46;
  box(1,S0,1,END,'사업단장',{size:16,bold:false});box(2,S0,2,END,null,{bold:false});ws.getRow(2).height=52;
  for(const r of [3,4,6,7,8])ws.getRow(r).height=6;
- let c=END;[2,2,3,3,3,3].forEach((w,i)=>{box(5,c-w+1,5,c,LEGEND[5-i],{size:12});c-=w;});ws.getRow(5).height=22;
+ let c=END;[2,2,3,3,3,3,3].forEach((w,i)=>{box(5,c-w+1,5,c,LEGEND[6-i],{size:12});c-=w;});ws.getRow(5).height=22;
  const changed=new Set(),added=new Set();if(mark&&which!=='base'&&doc.base){const ch=changes(doc);for(const x of ch.cells)changed.add(`${x.id}|${x.day}`);for(const x of ch.added)added.add(x.id);}
  const dayHead=(r,rw)=>{days.forEach((d,i)=>{put(r,D0+i,Number(d.slice(8)));const w=dow(d),hol=holidays.includes(d);put(rw,D0+i,WEEK[w],{fill:tone(d)||undefined,color:w===0||hol?'FFFF0000':w===6?'FF0000CC':undefined});});};
  const monthHead=r=>{for(const m of months)box(r,D0+m.from,r,D0+m.to,`${m.m}월`,{size:16});};
@@ -414,6 +416,9 @@ const keep=()=>{try{root.localStorage.setItem(STORE,JSON.stringify(kept));}catch
 const token=()=>kept.tokens[kept.who]||'';
 const s={on:false,serial:0,view:'wait',failed:'',busy:false,people:[],find:'',pick:null,pin:'',first:'',key:'',periods:{},day:'',more:false,note:'',error:false,all:{who:'',zone:'남',picked:false,key:'',day:'',periods:{}}};
 const cur=()=>s.periods[s.key]||null;
+/* 화면 아래 [전체 근무 현황]이 여는 주소. 회사 주소라 현장 사내망의 PC에서만 열린다(단추 아래에 '현장 PC만 접속 가능'이라고 적는다).
+   밖에서 쓰는 한 파일짜리 화면은 만들 때 넣어 준 값을, 본 화면은 설정의 주소를 쓴다. 본 화면에서 로그인한 사람에게는 같은 단추가 사이트원 전체 화면으로 나간다. */
+const BOARD=(u=>/^https:\/\/[a-z0-9.-]+\//.test(u)?u:'')(String(root.SITE_BOARD_URL||(root.SITE_CONFIG?.redirect?root.SITE_CONFIG.redirect+'#board':'')));
 const holidays=x=>Array.isArray(x.holidays)?x.holidays:S.holidaysIn(x.start,x.end);
 const inService=(r,day)=>(!r.from||r.from<=day)&&(!r.to||day<=r.to);
 /* 토요일·일요일·휴일은 표시가 없으면 '휴무'로, 셧다운(12월 31일·1월 1일·1월 2일)은 '셧다운'으로 보여 준다. 표시가 없을 때 그날을 부르는 말. 셧다운도 쉬는 날로 본다. */
@@ -421,7 +426,7 @@ const rest=(day,hol)=>S.off(day,hol)||S.shutdown(day);
 const idle=(day,hol)=>S.shutdown(day)?'셧다운':rest(day,hol)?'휴무':'정상 근무';
 const name=m=>{const hit=P.MARKS.find(k=>k[0]===P.squash(m));return hit?hit[1]:P.flat(m);};
 /* 기호는 글꼴마다 크기가 달라(특히 반차 ◑◐) 그림으로 그린다. */
-const ICON={'●':'<circle cx="12" cy="12" r="9" fill="currentColor"/>','◇':'<path d="M12 2.5 21.5 12 12 21.5 2.5 12Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>','△':'<path d="M12 3.5 21.5 20.5h-19Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>',
+const ICON={'●':'<circle cx="12" cy="12" r="9" fill="currentColor"/>','◇':'<path d="M12 2.5 21.5 12 12 21.5 2.5 12Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>','△':'<path d="M12 3.5 21.5 20.5h-19Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>','□':'<rect x="3.6" y="3.6" width="16.8" height="16.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>',
  '◑':'<circle cx="12" cy="12" r="8.8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 3.2a8.8 8.8 0 0 1 0 17.6Z" fill="currentColor"/>','◐':'<circle cx="12" cy="12" r="8.8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 3.2a8.8 8.8 0 0 0 0 17.6Z" fill="currentColor"/>'};
 const icon=m=>ICON[P.squash(m)]?`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[P.squash(m)]}</svg>`:'';
 function say(text,error=false){s.note=text;s.error=error;const n=box.querySelector('[data-my-note]');if(n){n.textContent=text;n.classList.toggle('my-error',error);}}
@@ -459,18 +464,18 @@ function saturdays(x){
 function sheet(x){
  if(!s.day)return '';const d=s.day,m=x.marks[d]||'',hol=holidays(x),off=S.off(d,hol)||S.shutdown(d),is=v=>P.squash(m)===P.squash(v);
  const b=(v,text,extra='')=>`<button type="button" class="my-choice${is(v)?' on':''}${extra}" data-my-mark="${esc(v)}">${text}</button>`;
- const basic=off?b('',`${idle(d,hol)}<small>표시 지움</small>`,' my-wide')+b('●',icon('●')+'휴일근무',' my-wide'):b('','정상 근무<small>표시 지움</small>',' my-wide')+b('◇',icon('◇')+'연차')+b('△',icon('△')+'대체휴무')+b('◑',icon('◑')+'오전반차')+b('◐',icon('◐')+'오후반차')+b('교육','교육')+b('출장','출장');
- const rest=s.more?`<div class="my-choices">${[...P.MARKS.map(k=>k[0]),...P.WORDS].filter(v=>off?v!=='●':!['◇','△','◑','◐','교육','출장'].includes(v)).map(v=>b(v,icon(v)+esc(name(v)))).join('')}</div><label class="my-field"><span>직접 입력</span><input type="text" data-my-text maxlength="20" value="${esc(P.flat(m))}"></label><button type="button" class="my-big my-plain" data-my="text">적은 대로 넣기</button>`:`<button type="button" class="my-big my-plain" data-my="more">그 밖의 사유 (회의·건강검진·민방위 등)</button>`;
+ const basic=off?b('',`${idle(d,hol)}<small>표시 지움</small>`,' my-wide')+b('●',icon('●')+'휴일근무',' my-wide'):b('','정상 근무<small>표시 지움</small>',' my-wide')+b('◇',icon('◇')+'연차')+b('△',icon('△')+'대체휴무')+b('◑',icon('◑')+'오전반차')+b('◐',icon('◐')+'오후반차')+b('□',icon('□')+'기타휴무<small>경조·병가·공가 등</small>')+b('교육','교육')+b('출장','출장');
+ const rest=s.more?`<div class="my-choices">${[...P.MARKS.map(k=>k[0]),...P.WORDS].filter(v=>off?v!=='●':!['◇','△','◑','◐','□','교육','출장'].includes(v)).map(v=>b(v,icon(v)+esc(name(v)))).join('')}</div><label class="my-field"><span>직접 입력</span><input type="text" data-my-text maxlength="20" value="${esc(P.flat(m))}"></label><button type="button" class="my-big my-plain" data-my="text">적은 대로 넣기</button>`:`<button type="button" class="my-big my-plain" data-my="more">그 밖의 사유 (회의·건강검진·민방위 등)</button>`;
  return `<div class="my-sheet" role="dialog" aria-label="${esc(label(d))} 근무 고르기"><div class="my-sheet-head"><b>${esc(label(d))}</b><span>지금: ${m?esc(name(m)):idle(d,hol)}</span><button type="button" data-my="close" aria-label="닫기">닫기</button></div>${(t=>t?`<p class="my-sheet-team">이날 ${esc(x.team.name)} 출근 <b>${ratio(t).n}</b> / ${ratio(t).all}명 (${ratio(t).pct}%) · 권장은 절반쯤</p>`:'')(teamDay(x,d))}<div class="my-choices">${basic}</div>${rest}</div>`;
 }
 function main(){
  const x=cur();if(!x)return '<p class="my-wait">내 근무를 불러오고 있습니다…</p>';
- const r=x.row,days=S.period(x.start).days,now=S.period(x.today||today()).key,sum={work:0,leave:0,alt:0,half:0};for(const d of days){const m=P.squash(x.marks[d]);if(m==='●')sum.work++;else if(m==='◇')sum.leave++;else if(m==='△')sum.alt++;else if(m==='◑'||m==='◐')sum.half++;}
+ const r=x.row,days=S.period(x.start).days,now=S.period(x.today||today()).key,sum={work:0,leave:0,alt:0,half:0,etc:0};for(const d of days){const m=P.squash(x.marks[d]);if(m==='●')sum.work++;else if(m==='◇')sum.leave++;else if(m==='△')sum.alt++;else if(m==='□')sum.etc++;else if(m==='◑'||m==='◐')sum.half++;}
  const state=x.stage==='final'?['my-closed','마감된 일정이라, 변경 요청시 관리팀에 문의 부탁드립니다.']:!x.open?['my-closed',x.stage==='revise'?'취합이 끝나 결재 중입니다. 지금은 수정할 수 없습니다.':'지금은 입력 기간이 아닙니다. 관리팀이 입력 기간을 열면 넣을 수 있습니다.']:x.stage==='revise'?['my-revise','관리팀이 취합을 확정했습니다. 지금 바꾸면 \'수정\'으로 기록됩니다.']:null;   // 평소에는 안내 글을 두지 않는다
  return `<div class="my-who"><b>${esc(r.name)}</b><span>${esc([P.flat(r.site),P.flat(r.dept),r.rank].filter(Boolean).join(' · '))}</span></div>
 <button type="button" class="my-all-open" data-my="all"><b>전체 직원 확인</b><small>남측·북측·수장고 휴무·출근 인원 ▸</small></button>
 <div class="my-nav"><button type="button" data-my="prev" aria-label="앞 기간">◀<small>앞 기간</small></button><div><small>${s.key===now?'이번 기간':s.key<now?'지난 기간':'다음 기간'}</small><b>${short(x.start)} ~ ${short(x.end)}</b></div><button type="button" data-my="next" aria-label="다음 기간">▶<small>다음 기간</small></button></div>
-${state?`<p class="my-state ${state[0]}">${state[1]}</p>`:''}${calendar(x)}<p class="my-sum"><span>휴일근무 <b>${sum.work}</b></span><span>연차 <b>${sum.leave}</b></span><span>반차 <b>${sum.half}</b></span><span>대체휴무 <b>${sum.alt}</b></span></p>${saturdays(x)}${sheet(x)}`;
+${state?`<p class="my-state ${state[0]}">${state[1]}</p>`:''}${calendar(x)}<p class="my-sum"><span>휴일근무 <b>${sum.work}</b></span><span>연차 <b>${sum.leave}</b></span><span>반차 <b>${sum.half}</b></span><span>대체휴무 <b>${sum.alt}</b></span>${sum.etc?`<span>기타휴무 <b>${sum.etc}</b></span>`:''}</p>${saturdays(x)}${sheet(x)}`;
 }
 /* 전체 직원 확인: 맨 위에 남측·북측·수장고 탭, 그 아래 달력. 날짜 칸에 평일은 휴무 인원(휴 n), 주말·휴일은 출근 인원(출 n)을 적는다.
    날짜를 누르면 그날의 이름을 팀별로 보여 준다. 서버가 주는 것은 날짜별 재직 수와 휴무(연차·대체휴무)·휴일근무 명단뿐이다(site_staff_all).
@@ -504,7 +509,7 @@ function render(){
   :s.view==='fail'?`<div class="my-card"><p class="my-lead">불러오지 못했습니다. ${esc(s.failed)}</p><button type="button" class="my-big" data-my="reload">다시 불러오기</button></div>`
   :s.view==='names'?names():s.view==='pin'?pinPad():s.view==='all'?everyone():main();
  const inside=s.view==='cal';
- box.innerHTML=`<div class="my-wrap"><div class="my-top"><h1>${s.view==='all'?'전체 직원 근무':'내 근무 입력'}</h1><span>서리풀 사업단</span></div><p class="my-note${s.error?' my-error':''}" data-my-note role="status" aria-live="polite">${esc(s.note)}</p>${body}<div class="my-foot">${inside?'<button type="button" data-my="reload">다시 불러오기</button><button type="button" data-my="names">다른 이름으로</button><button type="button" data-my="leave">이 기기에서 나가기</button>':s.view==='all'?'<button type="button" data-my="reload">다시 불러오기</button>':''}${cloud.allowed()?'<button type="button" data-my="exit">사이트원 전체 화면</button>':''}<p>이 화면을 휴대폰 홈 화면에 추가해 두면 다음부터 한 번에 열립니다.<br>(크롬: 오른쪽 위 ⋮ → 홈 화면에 추가 · 아이폰 사파리: 공유 → 홈 화면에 추가)</p></div></div>`;
+ box.innerHTML=`<div class="my-wrap"><div class="my-top"><h1>${s.view==='all'?'전체 직원 근무':'내 근무 입력'}</h1><span>서리풀 사업단</span></div><p class="my-note${s.error?' my-error':''}" data-my-note role="status" aria-live="polite">${esc(s.note)}</p>${body}<div class="my-foot">${inside?'<button type="button" data-my="reload">다시 불러오기</button><button type="button" data-my="names">다른 이름으로</button><button type="button" data-my="leave">이 기기에서 나가기</button>':s.view==='all'?'<button type="button" data-my="reload">다시 불러오기</button>':''}${cloud.allowed()?'<button type="button" class="my-pc" data-my="exit">전체 근무 현황<small>현장 PC만 접속 가능</small></button>':BOARD?`<a class="my-pc" href="${esc(BOARD)}" target="_blank" rel="noopener">전체 근무 현황<small>현장 PC만 접속 가능</small></a>`:''}<p>이 화면을 휴대폰 홈 화면에 추가해 두면 다음부터 한 번에 열립니다.<br>(크롬: 오른쪽 위 ⋮ → 홈 화면에 추가 · 아이폰 사파리: 공유 → 홈 화면에 추가)</p></div></div>`;
 }
 /* 받은 표가 더는 통하지 않으면 지우고 이름 고르기로 돌아간다. */
 async function expired(){delete kept.tokens[kept.who];kept.who='';keep();s.periods={};say('다시 이름을 고르고 숫자를 넣어 주세요.',true);await openNames();}
