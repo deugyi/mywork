@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XEXlW8cWiuELUlodaNpZAn37r9UoxCeLonkZmp/XkgA='; style-src 'unsafe-inline'; connect-src https://qbrwzldrlwtiawgzwvit.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-l+AAsQ0HXtjlxoavmvecgOtwFNC1M67gEdF/aEGmv3w='; style-src 'unsafe-inline'; connect-src https://qbrwzldrlwtiawgzwvit.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>내 근무 입력</title>
@@ -179,8 +179,8 @@ const squash=v=>String(v??'').replace(/\s+/g,'');
 const group=reason=>MAIN.includes(reason)?reason:'기타';
 const holidaysIn=(start,end)=>HOLIDAYS.filter(d=>d>=start&&d<=end);
 const off=(day,holidays)=>{const w=dow(day);return w===0||w===6||(holidays||[]).includes(day);};
-/* 셧다운: 매년 12월 31일, 1월 1일, 1월 2일. 화면에 '셧다운'이라고 적기만 한다. 근태는 다른 휴일처럼 넣을 수 있다. 날이 바뀌면 SHUTDOWN만 고친다. */
-const SHUTDOWN=['12-31','01-01','01-02'];
+/* 셧다운: 매년 1월 1일, 1월 2일(12월 31일은 뺐다 — 관리팀이 셧다운하지 않을 수 있다고 함, 2026-12-08). 화면에 '셧다운'이라고 적기만 한다. 근태는 다른 휴일처럼 넣을 수 있다. 날이 바뀌면 SHUTDOWN만 고친다. */
+const SHUTDOWN=['01-01','01-02'];
 const shutdown=day=>SHUTDOWN.includes(String(day||'').slice(5,10));
 /* 표시 한 칸의 부재 사유. 출근이면 ''. */
 function reason(mark,isOff){
@@ -393,7 +393,7 @@ if(typeof module!=='undefined')module.exports=root.SiteStaffPlan;
    순서: 이름 고르기 → 숫자 4자리(처음 넣은 숫자가 그 사람의 숫자가 된다) → 달력. 한 번 들어온 기기는 받은 표(token)를 기억해 다음부터 바로 달력이 뜬다.
    ◀ ▶ 로 앞뒤 기간(16일~다음 달 15일)을 넘겨 볼 수 있다. 넣을 수 있는 기간은 서버가 정한다: 기본은 이번 기간과 다음 기간이고, 관리자가 기간마다 열거나 잠근다.
    달력 아래에는 같은 팀에서 토요일과 휴일(일요일·셧다운 제외)에 누가 출근하는지(휴일근무 ●)와 비율을 보여 준다(관리팀 권장: 팀의 절반쯤).
-   셧다운(매년 12월 31일·1월 1일·1월 2일)은 칸에 '셧다운'이라고 적는다. 적기만 할 뿐, 다른 휴일처럼 눌러서 출근(휴일근무)을 넣을 수 있다.
+   셧다운(매년 1월 1일·1월 2일)은 칸에 '셧다운'이라고 적는다. 적기만 할 뿐, 다른 휴일처럼 눌러서 출근(휴일근무)을 넣을 수 있다.
    [전체 직원 확인]을 누르면 남측·북측·수장고 탭과 달력이 뜬다. 날짜 칸에 평일은 휴무 인원, 주말·휴일은 출근 인원을 적고, 날짜를 누르면 이름을 보여 준다.
    관리팀이 취합을 확정한 뒤에 바꾸면 수정으로 기록되고, 최종 마감 뒤에는 바꿀 수 없다. 열쇠·숫자·표·기간·단계는 모두 DB 함수가 검사한다.
    기기에 남기는 것(localStorage 'siteone-my'): 열쇠, 고른 사람의 줄 번호, 받은 표. 숫자는 남기지 않는다. */
@@ -421,7 +421,7 @@ const cur=()=>s.periods[s.key]||null;
 const BOARD=(u=>/^https:\/\/[a-z0-9.-]+\//.test(u)?u:'')(String(root.SITE_BOARD_URL||(root.SITE_CONFIG?.redirect?root.SITE_CONFIG.redirect+'#board':'')));
 const holidays=x=>Array.isArray(x.holidays)?x.holidays:S.holidaysIn(x.start,x.end);
 const inService=(r,day)=>(!r.from||r.from<=day)&&(!r.to||day<=r.to);
-/* 토요일·일요일·휴일은 표시가 없으면 '휴무'로, 셧다운(12월 31일·1월 1일·1월 2일)은 '셧다운'으로 보여 준다. 표시가 없을 때 그날을 부르는 말. 셧다운도 쉬는 날로 본다. */
+/* 토요일·일요일·휴일은 표시가 없으면 '휴무'로, 셧다운(1월 1일·1월 2일)은 '셧다운'으로 보여 준다. 표시가 없을 때 그날을 부르는 말. 셧다운도 쉬는 날로 본다. */
 const rest=(day,hol)=>S.off(day,hol)||S.shutdown(day);
 const idle=(day,hol)=>S.shutdown(day)?'셧다운':rest(day,hol)?'휴무':'정상 근무';
 const name=m=>{const hit=P.MARKS.find(k=>k[0]===P.squash(m));return hit?hit[1]:P.flat(m);};
